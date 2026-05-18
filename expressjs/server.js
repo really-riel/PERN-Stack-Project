@@ -50,11 +50,14 @@ router.post("/", async (req, res) => {
 });
 
 /* PUT */
-router.put("/:id", (req, res) => {
+router.put("/:id", async (req, res) => {
   //req.params.id = '5123'
   const { brand, model, year, price } = req.body;
   const id = Number(req.params.id);
-  const index = cars.findIndex((car) => car.id === id);
+  const allCars = await db.select().from(cars);
+
+  const index = allCars.findIndex((car) => car.id === id);
+  /* const index = cars.findIndex((car) => car.id === id);
 
   if (index === -1) {
     return res.status(404).json({ error: "Car not found" });
@@ -63,10 +66,17 @@ router.put("/:id", (req, res) => {
   if (brand) cars[index].brand = brand;
   if (model) cars[index].model = model;
   if (year) cars[index].year = Number(year);
-  if (price) cars[index].price = Number(price);
+  if (price) cars[index].price = Number(price); */
+  if (!brand || !model || !year || !price) return;
+  const car = await db
+    .update()
+    .where(id === id)
+    .set({ brand, model, year, price });
 
-  res.json(cars[index]);
+  res.json(car);
 });
+
+/* DELETE */
 
 router.delete("/:id", (req, res) => {
   const id = Number(req.params.id);
